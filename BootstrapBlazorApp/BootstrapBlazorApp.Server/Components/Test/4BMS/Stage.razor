@@ -1,0 +1,372 @@
+﻿@page "/Stage"
+@using BootstrapBlazor.Components
+@using System.Diagnostics.CodeAnalysis
+
+<Tab IsCard="true">
+    <TabItem Text="策略" Icon="fa-solid fa-gauge-high">
+        <div class="container-fluid p-0">
+            <!-- Cascader 选择系统 -->
+            <div class="row mb-3">
+                <div class="col-12 col-sm-6">
+                    <Cascader TValue="string"
+                              OnSelectedItemChanged="@OnItemChanged"
+                              Items="@_items" />
+                </div>
+            </div>
+
+            <!-- 工作模式 RadioList -->
+            <div class="row mb-3 align-items-center">
+                <div class="col-auto">
+                    <span class="text-success fw-bold">工作模式</span>
+                </div>
+                <div class="col">
+                    <RadioList TValue="string"
+                               Items="@DemoValues"
+                               @bind-Value="SelectedMode" />
+                </div>
+            </div>
+
+            <!-- 动态参数表单 Bootstrap 将一行（.row）水平划分为 12 个等宽的“列”（columns）。
+                mt-3 → 上边距（margin-top）
+                mb-3 → 下边距
+                ms-3 → 左边距（margin-start，即 left，在 LTR 语言中）
+                me-3 → 右边距（margin-end，即 right）
+                mx-3 → 左右 margin（x 轴）
+                my-3 → 上下 margin（y 轴） -->
+            <div class="row mb-3">
+                <div class="col-12">
+
+                    <div class="border border-secondary rounded shadow-sm p-3">
+                        <div class="row g-3">
+
+                            @if (SelectedMode == "1")
+                            {
+                                <!-- 测试1：交流恒功率 -->
+                                <div class="col-md-3">
+                                    <label class="form-label small">有功设定值 (kW)</label>
+                                    <InputNumber @bind-Value="PeakValley_ChargePower"
+                                                 Step="1"
+                                                 Min="0"
+                                                 Max="500"
+                                                 Placeholder="如：100"
+                                                 Class="form-control border-secondary" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">无功设置值 (kW)</label>
+                                    <InputNumber @bind-Value="PeakValley_DischargePower"
+                                                 Step="1"
+                                                 Min="0"
+                                                 Max="500"
+                                                 Placeholder="如：80"
+                                                 Class="form-control border-secondary" />
+                                </div>
+                            }
+                            else if (SelectedMode == "2")
+                            {
+                                <!-- 测试2： -->
+                                <div class="col-md-3">
+                                    <label class="form-label small">交流电压</label>
+                                    <InputNumber @bind-Value="LowVoltage_Threshold"
+                                                 Step="1"
+                                                 Min="180"
+                                                 Max="240"
+                                                 Placeholder="如：198"
+                                                 Class="form-control border-secondary" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">交流频率</label>
+                                    <InputNumber @bind-Value="LowVoltage_MaxCurrent"
+                                                 Step="1"
+                                                 Min="0"
+                                                 Max="200"
+                                                 Placeholder="如：50"
+                                                 Class="form-control border-secondary" />
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="col-12 text-muted">
+                                    请选择一种工作模式以配置参数。
+                                </div>
+                            }
+
+                        </div>
+
+                        <!-- 参数设置按钮 -->
+                        <div class="row  mt-3 ">
+                            <div class="col-auto">
+                                <Button Color="Color.Success" @onclick="OnSave">参数设置</Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </TabItem>
+
+    <TabItem Text="策略描述" Icon="fa-solid fa-gauge-high">
+        <div class="guang-chu-chong-strategy" style="max-width: 900px; margin: 0 auto; padding: 20px;">
+            <h2>光储充系统策略模式说明</h2>
+
+            <p>
+                ✅ 1. 默认情况：策略作用于整个光储充站<br />
+                一个“光储充站”通常指：<br />
+                &nbsp;&nbsp;• 一组光伏阵列（可能多个逆变器）<br />
+                &nbsp;&nbsp;• 一套或几套储能系统（共用电池管理系统）<br />
+                &nbsp;&nbsp;• 多个充电桩（交流/直流）<br />
+                &nbsp;&nbsp;• 一个并网点（与电网连接的计量点）
+            </p>
+
+            <p>“光储充” = 光伏发电 + 储能电池 + 电动汽车充电桩。平台作为智能“大脑”，通过不同策略动态调度能源，实现省钱、稳压、灵活运营等目标。</p>
+
+            <!-- 策略 1 -->
+            <div class="strategy-item" style="margin-bottom: 24px;">
+                <h3>1. 关闭策略</h3>
+                <p><strong>含义：</strong>系统不启用智能调度，所有设备按基础模式运行。</p>
+                <ul>
+                    <li>光伏所发电量优先供本地使用，多余可能弃光或上网；</li>
+                    <li>储能电池处于待机状态，不充不放；</li>
+                    <li>充电桩全部依赖电网供电；</li>
+                    <li>平台仅做数据监控，无控制动作。</li>
+                </ul>
+                <p><strong>适用场景：</strong>系统调试期、维护阶段，或用户暂不需要智能功能。</p>
+            </div>
+
+            <!-- 策略 2 -->
+            <div class="strategy-item" style="margin-bottom: 24px;">
+                <h3>2. 峰谷套利策略</h3>
+                <p><strong>含义：</strong>利用电价低谷时充电、高峰时放电，降低用电成本。</p>
+                <ul>
+                    <li>夜间（谷时）自动从电网给储能电池充电；</li>
+                    <li>白天高价时段（峰时）用电池放电供负载或充电桩；</li>
+                    <li>光伏发电优先自用，余电可存入电池或上网；</li>
+                    <li>全过程自动运行，无需人工干预。</li>
+                </ul>
+                <p><strong>适用场景：</strong>执行分时电价的工商业用户，追求电费节省。</p>
+            </div>
+
+            <!-- 策略 3 -->
+            <div class="strategy-item" style="margin-bottom: 24px;">
+                <h3>3. 自定义策略</h3>
+                <p><strong>含义：</strong>用户手动设定充放电规则，平台严格按指令执行。</p>
+                <ul>
+                    <li>可设置特定时间段、功率限制、电池电量阈值等；</li>
+                    <li>例如：“每天12:00–14:00必须用光伏给车充电”；</li>
+                    <li>灵活性高，但需用户了解基本运行逻辑。</li>
+                </ul>
+                <p><strong>适用场景：</strong>有固定运营计划的园区、班车充电站等特殊需求场景。</p>
+            </div>
+
+            <!-- 策略 4 -->
+            <div class="strategy-item" style="margin-bottom: 24px;">
+                <h3>4. 综合治理 / 低压治理策略</h3>
+                <p><strong>含义：</strong>以保障电网质量为目标，主动调节电压或负荷。</p>
+                <ul>
+                    <li>实时监测电网电压、电流、变压器负载；</li>
+                    <li>当电压过低时，储能立即放电“抬压”；</li>
+                    <li>当线路过载时，减少电网取电，改用光伏+储能供电；</li>
+                    <li>优先保供电稳定，可能牺牲部分经济性。</li>
+                </ul>
+                <p><strong>适用场景：</strong>农村末端电网、试点示范项目、对电能质量要求高的场所。</p>
+            </div>
+
+            <!-- 平台角色说明 -->
+            <div class="platform-role">
+                <h3>平台的角色与实现方式</h3>
+                <p>平台是整个系统的“智能指挥中心”，负责：</p>
+                <ul>
+                    <li><strong>感知</strong>：实时采集光伏、电池、充电桩、电网等数据；</li>
+                    <li><strong>决策</strong>：根据当前选择的策略，计算最优运行方案；</li>
+                    <li><strong>执行</strong>：向储能、充电桩、逆变器等设备下发控制指令；</li>
+                    <li><strong>切换</strong>：用户可在网页或App上一键切换策略，即时生效；</li>
+                    <li><strong>安全兜底</strong>：无论哪种策略，都强制遵守电池保护、电网合规等安全规则。</li>
+                </ul>
+                <p>平台通过“策略可配置、逻辑可隔离、执行可调度”的设计，让一套系统灵活适应多种业务目标。</p>
+            </div>
+        </div>
+    </TabItem>
+
+    <TabItem Text="策略细节" Icon="fa-solid fa-gauge-high">
+        <div class="strategy-detail-container">
+            <h2>光储充策略功能详解：作用设备与控制方式</h2>
+
+            <!-- 模式控制 -->
+            <div class="strategy-block">
+                <h3>模式控制</h3>
+                <p><strong>含义：</strong>系统运行状态的总开关，用于切换整体工作模式（如自动/手动、启用/关闭智能策略）。</p>
+                <p><strong>作用设备：</strong>全站所有设备（光伏、储能、充电桩），属于全局控制入口。</p>
+            </div>
+
+            <!-- 峰谷策略 -->
+            <div class="strategy-block">
+                <h3>峰谷策略</h3>
+                <p><strong>作用设备：</strong>储能变流器（PCS）、电池管理系统（BMS）、光伏逆变器、直流/交流充电桩、智能电表。</p>
+                <p><strong>怎么作用的：</strong></p>
+                <ul>
+                    <li>平台根据当地电价时段（如0:00–8:00为谷时），在谷时自动下发指令给<strong>PCS</strong>，让储能电池从电网充电；</li>
+                    <li>在峰时（如10:00–14:00），平台命令<strong>PCS</strong>放电，优先供<strong>充电桩</strong>使用，减少高价购电；</li>
+                    <li><strong>光伏逆变器</strong>始终优先自发自用，多余电量可存入电池或上网；</li>
+                    <li><strong>智能电表</strong>实时反馈用电数据，平台据此动态调整充放电功率。</li>
+                </ul>
+            </div>
+
+            <!-- 自定义策略 -->
+            <div class="strategy-block">
+                <h3>自定义策略</h3>
+                <p><strong>作用设备：</strong>储能变流器（PCS）、充电桩控制器、光伏逆变器。</p>
+                <p><strong>怎么作用的：</strong></p>
+                <ul>
+                    <li>用户在平台设置规则，例如“每天12:00–14:00，充电桩只能使用光伏供电”；</li>
+                    <li>到设定时间，平台向<strong>充电桩控制器</strong>发送指令，禁止其从电网取电；</li>
+                    <li>若光伏出力不足，平台可选择是否允许启用储能或暂停充电；</li>
+                    <li><strong>PCS</strong>根据用户设定的SOC范围（如20%~90%）执行充放电，避免过充过放。</li>
+                </ul>
+            </div>
+
+            <!-- 需量控制 -->
+            <div class="strategy-block">
+                <h3>需量控制</h3>
+                <p><strong>作用设备：</strong>储能变流器（PCS）、充电桩群控系统、总进线智能电表。</p>
+                <p><strong>怎么作用的：</strong></p>
+                <ul>
+                    <li><strong>智能电表</strong>每5秒上报当前总负荷（kW）；</li>
+                    <li>当负荷接近合同最大需量（如500kW），平台立即启动<strong>PCS</strong>放电，补充电力缺口；</li>
+                    <li>同时向<strong>充电桩群控系统</strong>发送指令，降低部分充电桩功率或暂停非紧急充电；</li>
+                    <li>一旦负荷回落，恢复原运行状态。</li>
+                </ul>
+            </div>
+
+            <!-- 防逆流 -->
+            <div class="strategy-block">
+                <h3>防逆流</h3>
+                <p><strong>作用设备：</strong>光伏逆变器、储能变流器（PCS）、并网点电流互感器（CT）。</p>
+                <p><strong>怎么作用的：</strong></p>
+                <ul>
+                    <li>安装在并网点的<strong>电流互感器（CT）</strong>实时监测电流方向；</li>
+                    <li>若检测到电流流向电网（即“逆流”），平台立即向<strong>光伏逆变器</strong>发送限功率指令；</li>
+                    <li>同时启动<strong>PCS</strong>充电，吸收多余光伏电量，避免弃光；</li>
+                    <li>整个过程在毫秒级完成，确保不向电网反送电。</li>
+                </ul>
+            </div>
+
+            <!-- 低压治理 -->
+            <div class="strategy-block">
+                <h3>低压治理</h3>
+                <p><strong>作用设备：</strong>储能变流器（PCS）、电压传感器（安装于配电柜或变压器出线端）。</p>
+                <p><strong>怎么作用的：</strong></p>
+                <ul>
+                    <li><strong>电压传感器</strong>持续监测三相电压；</li>
+                    <li>当任一相电压低于设定阈值（如198V），平台立刻命令<strong>PCS</strong>以恒压或恒功率模式放电；</li>
+                    <li>放电电流注入本地电网，抬升末端电压，保障充电桩、照明等设备正常运行；</li>
+                    <li>电压恢复正常后，PCS自动停止放电。</li>
+                </ul>
+            </div>
+
+            <!-- 综合治理策略 -->
+            <div class="strategy-block">
+                <h3>综合治理策略</h3>
+                <p><strong>作用设备：</strong>光伏逆变器、储能变流器（PCS）、充电桩控制器、智能电表、电压/电流传感器。</p>
+                <p><strong>怎么作用的：</strong></p>
+                <ul>
+                    <li>平台每10–30秒综合分析：电价、当前负荷、电池电量、电网电压、光伏出力；</li>
+                    <li>若同时存在“电价高 + 电压低”，优先启动PCS放电——既省钱又稳压；</li>
+                    <li>若“光伏大发 + 电压偏高”，则让PCS充电或限制逆变器出力，防止过压；</li>
+                    <li>所有设备协同响应，实现经济性、安全性、合规性的多目标平衡。</li>
+                </ul>
+            </div>
+        </div>
+    </TabItem>
+</Tab>
+
+@code {
+    // Cascader 数据
+    private List<CascaderItem> _items = new();
+
+    // RadioList 选项
+    private IEnumerable<SelectedItem> DemoValues = new List<SelectedItem>();
+
+    // 当前选中的工作模式
+    private string SelectedMode = "1";
+
+    // === 动态表单数据 ===
+    // 交流恒功率
+    private int PeakValley_ChargePower = 100;
+    private int PeakValley_DischargePower = 80;
+
+    // 交流逆变储能通过 PCS 逆变为交流电，并入电网或供本地负载使用。
+    private int LowVoltage_Threshold = -9;
+    private int LowVoltage_MaxCurrent =0;
+
+    // Cascader 事件
+    private Task OnItemChanged(CascaderItem[] items)
+    {
+        // 可记录日志或触发其他逻辑
+        return Task.CompletedTask;
+    }
+
+    protected override void OnInitialized()
+    {
+        // 初始化 Cascader
+        _items = new List<CascaderItem>
+        {
+            new("一号储能系统", "一号储能系统"),
+            new("设备系统", "采集器设备系统")
+        };
+
+        // 初始化 RadioList 选项
+        DemoValues = new List<SelectedItem>
+        {
+            new("1", "交流恒功"),
+            new("2", "交流逆变")
+        };
+
+        // 默认选中第一个
+        SelectedMode = "1";
+    }
+    private async Task OnSave()
+    {
+        // 模拟保存逻辑
+        await Task.Delay(100);
+
+    }
+}
+
+<!-- 内联样式（避免外部 CSS 依赖） -->
+<style>
+    .strategy-detail-container {
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+        .strategy-detail-container h2 {
+            text-align: center;
+            margin-bottom: 24px;
+            color: #1a5fb4;
+        }
+
+    .strategy-block {
+        margin-bottom: 32px;
+        padding: 20px;
+        border-left: 4px solid #c2e0ff;
+        background-color: #f9fdff;
+        border-radius: 0 8px 8px 0;
+    }
+
+        .strategy-block h3 {
+            margin-top: 0;
+            color: #2c6fbb;
+        }
+
+        .strategy-block ul {
+            padding-left: 20px;
+            margin: 12px 0;
+        }
+
+        .strategy-block li {
+            margin-bottom: 8px;
+        }
+</style>

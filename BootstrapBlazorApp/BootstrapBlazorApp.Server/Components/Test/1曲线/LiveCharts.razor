@@ -1,0 +1,149 @@
+﻿@page "/LiveCharts"
+
+<div class="container-fluid p-0">
+    <!-- 
+        控制栏容器：
+        - 使用 justify-content-center 实现整行内容水平居中
+        - align-items-center 让所有控件在垂直方向居中对齐
+        - mb-3：底部外边距，与下方图表保持间距
+    -->
+    <div class="row mb-3 justify-content-center align-items-center">
+
+        <!-- 
+            TreeView 区域：
+            - col-auto：宽度由内容决定（不占用固定栅格），避免左侧大片空白
+            - pe-2：右侧内边距（padding-end），为下一个控件留出间隙
+        -->
+        <div class="col-auto pe-2">
+            <TreeView Items="@CheckedItems"
+                      ShowCheckbox="true"
+                      AutoCheckChildren="true"
+                      MaxHeight="400px"
+                      Width="100%"
+                      IsDisabled="@IsDisabled" />
+        </div>
+
+        <!-- 
+            日期选择器区域：
+            - col-auto：紧凑布局
+            - px-2：左右都加一点内边距（padding-horizontal），与其他控件保持呼吸感
+        -->
+        <div class="col-auto px-2">
+            <input type="date"
+                   class="form-control"
+                   style="width: 140px;"
+                   value="@SelectedDate?.ToString("yyyy-MM-dd")"
+                   @onchange="OnDateChanged" />
+        </div>
+
+        <!-- 
+            查询按钮区域：
+            - col-auto：仅占按钮所需宽度
+            - ps-2：左侧内边距（padding-start），与前一个控件保持距离
+        -->
+        <div class="col-auto ps-2">
+            <Button Color="Color.Success" @onclick="@OnQuery">查询</Button>
+        </div>
+
+    </div>
+
+    <!-- 
+        图表区域：
+        - 单独一行，占满整个容器宽度（col-12）
+        - 自动换行，不会与上方控件挤在一起
+    -->
+    <div class="row">
+        <div class="col-12">
+            <Chart OnInitAsync="() => OnInitTension(0f, false)" />
+        </div>
+    </div>
+</div>
+
+
+
+@code{
+
+
+    private readonly Random _randomer = new();
+    private int _lineDataCount = 7;
+    private int _lineDatasetCount = 2;
+    private async Task<ChartDataSource> OnInitTension(float tension, bool hasNull)
+    {
+        var ds = new ChartDataSource();
+        ds.Options.Title = "Line Chart";
+        ds.Options.X.Title = "days";
+        ds.Options.Y.Title = "Numerical value";
+        ds.Labels = Enumerable.Range(1, _lineDataCount).Select(i => i.ToString());
+        for (var index = 0; index < _lineDatasetCount; index++)
+        {
+            ds.Data.Add(new ChartDataset()
+            {
+                Tension = tension,
+                Label = $"Set {index}",
+                Data = Enumerable.Range(1, _lineDataCount).Select((i, index) => (index == 2 && hasNull) ? null! : (object)_randomer.Next(20, 37))
+            });
+        }
+
+        // 模拟异步
+        await Task.Delay(100);
+        return ds;
+    }
+
+    private List<TreeViewItem<TreeFoo>> CheckedItems { get; set; } = GetCheckedItems();
+
+    private static List<TreeViewItem<TreeFoo>> GetCheckedItems()
+    {
+        var ret = TreeFoo.GetTreeItems();
+        // ret[1].IsActive = true;
+        // ret[1].Items[1].CheckedState = CheckboxState.Checked;
+        return ret;
+    }
+    private Task OnTreeItemChecked(List<TreeViewItem<TreeFoo>> items)
+    {
+
+        return Task.CompletedTask;
+    }
+
+
+
+    private TimeSpan Value { get; set; } = DateTime.Now - DateTime.Today;
+    private Task OnConfirm(TimeSpan ts)
+    {
+        Value = ts;   
+        return Task.CompletedTask;
+    }
+    private Task OnQuery()
+    {
+        // 遍历所有树节点，找到被选中的节点并将其折叠
+        foreach (var item in CheckedItems)
+        {
+
+            item.IsExpand = false;
+            StateHasChanged();
+
+        }
+        return Task.CompletedTask;
+
+    }
+    private bool IsDisabled = false ;
+    private DateTime? SelectedDate { get; set; } = DateTime.Today; // 可为空，避免无效日期
+
+    private void OnDateChanged(ChangeEventArgs e)
+    {
+        if (DateTime.TryParse(e.Value?.ToString(), out var date))
+        {
+            SelectedDate = date.Date; // 保留日期部分，时间归零
+        }
+        else
+        {
+            SelectedDate = null; // 用户清空了输入
+        }
+
+        // 如果你有 OnConfirm 回调，可以在这里触发
+        // OnConfirm.InvokeAsync(SelectedDate);
+    }
+
+  
+
+   
+}

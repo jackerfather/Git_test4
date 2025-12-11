@@ -1,0 +1,84 @@
+﻿
+@page "/PowerSee"
+
+<div class="row g-10   ms-13   align-items-center">
+    <!-- 下拉选择 -->
+    <div class="col-12 col-sm-2">
+        <MultiSelect TValue="string" Items="@Items1" />
+    </div>
+
+    <!-- 按钮组 -->
+    <div class="col-12 col-sm-auto">
+        <div class="btn-group" role="group">
+            <Button Color="Color.Primary" OnClick="@ButtonClick">年</Button>
+            <Button Color="Color.Success" OnClick="@ButtonClick">月</Button>
+            <Button Color="Color.Success" OnClick="@ButtonClick">日</Button>
+            <Button Color="Color.Success" OnClick="@ButtonClick">自安装起</Button>
+        </div>
+    </div>
+    <div class="col-12 col-sm-auto">
+        <label for="timeLabel" class="form-label">选择开始时间</label>
+    </div>
+
+    <!-- 日期选择器 -->
+    <div class="col-12 col-sm-4">
+        <DateTimePicker @bind-Value="DateValue"
+                        ShowLabel="false"
+                        ViewMode="DatePickerViewMode.Date"
+                        DateFormat="yyyy-MM-dd" />
+    </div>
+</div>
+
+
+<Chart @ref="_continueChart" IsAnimation="false" OnInitAsync="OnInitContinue" />
+@code {
+    private DateTime DateValue { get; set; } = DateTime.Today;
+    [NotNull]
+    private List<SelectedItem>? Items1 { get; set; } = [
+            new ("Beijing", "北京"),
+            new ("Shanghai", "上海"),
+            new ("Guangzhou", "广州"),
+            new ("Shenzhen", "深圳"),
+            new ("Chengdu", "成都"),
+            new ("Wuhan", "武汉"),
+            new ("Dalian", "大连"),
+            new ("Hangzhou", "杭州"),
+            new ("Lianyungang", "连云港")
+    ];
+    private Chart _continueChart = default!;
+    private int _lineChartStartIndex = 0;
+    private readonly List<int> _continueData = [1, 4, 5, 3, 4, 2, 6, 4, 9, 3, 1, 4, 5, 3, 4, 2, 6, 4, 9, 3];
+    private readonly Random _randomer = new();
+    private void ButtonClick(MouseEventArgs e)
+    {
+
+    }
+
+    private async Task<ChartDataSource> OnInitContinue()
+    {
+        var ds = new ChartDataSource();
+        ds.Options.Title = "Line Chart";
+        ds.Options.LegendLabelsFontSize = 16;
+        ds.Options.X.Title = "Count";
+        ds.Options.Y.Title = "Value";
+
+        _lineChartStartIndex++;
+        _continueData.RemoveAt(0);
+        _continueData.Add(_randomer.Next(10));
+
+        ds.Labels = Enumerable.Range(_lineChartStartIndex, 20).Select(i => i.ToString());
+        ds.Data.Add(new ChartDataset()
+        {
+            BorderWidth = 1,
+            Label = "Dataset 1",
+            Data = _continueData.Select(i => (object)i),
+            ShowPointStyle = false,
+            PointStyle = ChartPointStyle.Circle,
+            PointRadius = 2,
+            PointHoverRadius = 4
+        });
+        await Task.Delay(100);
+        return ds;
+    }
+
+}

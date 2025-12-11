@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+     <ImplicitUsings>enable</ImplicitUsings> <!-- ⭐ 关键！ -->    <ImplicitUsings>enable</ImplicitUsings>
+         <ImplicitUsings>enable</ImplicitUsings> 
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Remove="Locales\en.json" />
+    <Content Remove="Locales\zh.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Locales\en.json" />
+    <EmbeddedResource Include="Locales\zh.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BootstrapBlazor" Version="10.*" />
+    <PackageReference Include="BootstrapBlazor.Chart" Version="10.0.0" />
+    <PackageReference Include="BootstrapBlazor.DockView" Version="10.0.0" />
+    <PackageReference Include="BootstrapBlazor.FontAwesome" Version="10.*" />
+    <PackageReference Include="BootstrapBlazor.Html2Pdf" Version="10.*" />
+    <PackageReference Include="BootstrapBlazor.TableExport" Version="10.*" />
+    <PackageReference Include="FreeSql.Extensions.BaseEntity" Version="3.5.303" />
+    <PackageReference Include="FreeSql.Provider.Sqlite" Version="3.5.303" />
+    <PackageReference Include="Furion" Version="4.9.7.206" />
+    <PackageReference Include="SqlSugar" Version="5.1.4.207" />
+    <PackageReference Include="BootstrapBlazor.DockView" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="New\Map\" />
+    <Folder Include="New\新文件夹2\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="test.db">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

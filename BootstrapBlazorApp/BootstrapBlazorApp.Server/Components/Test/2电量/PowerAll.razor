@@ -1,0 +1,84 @@
+﻿@page "/PowerAll"
+
+@* 你的结构是：
+
+<div class="row g-3">
+    <div class="col-12 col-sm-1">...</div>     <!-- 第1列 -->
+    <div class="btn-group">...</div>           <!-- ❌ 不是 col，脱离栅格 -->
+    <div class="col-12 col-sm-6">...</div>     <!-- 第2列 -->
+</div>
+ *@
+
+@* Bootstrap 的 .row 是一个 flex 容器（display: flex），它的直接子元素必须是 .col-* 才会被当作“列”处理。 *@
+@* <div class="row g-3">
+    <div class="col-12 col-sm-1">
+        <MultiSelect TValue="string" Items="@Items1" />
+    </div>
+  
+    <div class="btn-group" role="group">
+        <Button Color="Color.Primary" OnClick="@ButtonClick">年</Button>
+        <Button Color="Color.Success" OnClick="@ButtonClick">月</Button>
+        <Button Color="Color.Success" OnClick="@ButtonClick">日</Button>
+        <Button Color="Color.Success" OnClick="@ButtonClick">自安装起</Button>
+    </div>
+    <div class="col-12 col-sm-6">
+        <DateTimePicker @bind-Value="DateValue" ShowLabel="true" DisplayText="Date" ViewMode="DatePickerViewMode.Date" DateFormat="yyyy-MM-dd" />
+    </div>
+</div>
+    断点缩写	含义	最小宽度（≥）	常见设备
+    xs	超小屏	0px	手机竖屏（默认）
+    sm	小屏	576px	手机横屏、小型平板
+    md	中等屏	768px	平板竖屏
+    lg	大屏	992px	桌面显示器（小窗口）
+    xl	超大屏	1200px	桌面显示器
+    xxl	超超大屏	1400px	宽屏显示器
+
+*@
+
+<div class="row g-10   ms-13   align-items-center">
+    <!-- 下拉选择 -->
+    <div class="col-12 col-sm-2">
+        <MultiSelect TValue="string" Items="@Items1" />
+    </div>
+
+    <!-- 按钮组 -->
+    <div class="col-12 col-sm-auto">
+        <div class="btn-group" role="group">
+            <Button Color="Color.Primary" OnClick="@ButtonClick">年</Button>
+            <Button Color="Color.Success" OnClick="@ButtonClick">月</Button>
+            <Button Color="Color.Success" OnClick="@ButtonClick">日</Button>
+            <Button Color="Color.Success" OnClick="@ButtonClick">自安装起</Button>
+        </div>
+    </div>
+    <div class="col-12 col-sm-auto">
+        <label for="timeLabel" class="form-label">选择开始时间</label>
+    </div>
+
+    <!-- 日期选择器 -->
+    <div class="col-12 col-sm-4">
+        <DateTimePicker @bind-Value="DateValue"
+                        ShowLabel="false"
+                        ViewMode="DatePickerViewMode.Date"
+                        DateFormat="yyyy-MM-dd" />
+    </div>
+</div>
+@code {
+    private DateTime DateValue { get; set; } = DateTime.Today;
+    [NotNull]
+    private List<SelectedItem>? Items1 { get; set; } = [
+            new ("Beijing", "北京"),
+            new ("Shanghai", "上海"),
+            new ("Guangzhou", "广州"),
+            new ("Shenzhen", "深圳"),
+            new ("Chengdu", "成都"),
+            new ("Wuhan", "武汉"),
+            new ("Dalian", "大连"),
+            new ("Hangzhou", "杭州"),
+            new ("Lianyungang", "连云港")
+    ];
+
+    private void ButtonClick(MouseEventArgs e)
+    {
+
+    }
+}

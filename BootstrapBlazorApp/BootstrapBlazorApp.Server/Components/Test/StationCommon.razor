@@ -1,0 +1,17 @@
+﻿@page "/station/{StationId}"
+
+<h3>站点详情</h3>
+<p>站点 ID：@StationId</p>
+<!-- 可通过 StationId 调用后端接口，渲染更多数据 -->
+@code {
+    [Parameter] public string StationId { get; set; } = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // 调用后端 API 获取站点详情
+        // var station = await StationService.GetStation(StationId);
+        // ...
+
+
+    }
+}

@@ -1,0 +1,322 @@
+﻿@page "/BMS"
+
+
+<Tab IsCard="true">
+
+
+    <TabItem Text="单体电压保护" Icon="fa-solid fa-user">
+        <div class="col-12 col-sm-6">
+            <Cascader TValue="string" OnSelectedItemChanged="@OnItemChanged" Items="@_items" />
+        </div>
+
+
+        <div class="container-fluid p-0 mt-4">
+            <!-- 标题与开关 -->
+            <div class="row mb-3 align-items-center">
+                <div class="col-auto">
+                    <span class="text-success fw-bold">单体电压保护</span>
+                </div>
+                <div class="col">
+                    <Switch @bind-Checked="@IsEnabled" OnText="使能" OffText="禁止" />
+                </div>
+            </div>
+
+            <!-- 参数输入区 -->
+            <div class="row mb-3">
+                <div class="col-12">
+                    <!-- 白底容器：移除 bg-dark，保留 border/rounded/shadow -->
+                    <div class="border border-secondary rounded shadow-sm p-3">
+                        <div class="row g-3">
+                            <!-- 充电保护单体电压 -->
+                            <div class="col-md-3">
+                                <label class="form-label small">充电保护单体电压</label>
+                                <InputNumber @bind-Value="@ChargeProtectVoltage"
+                                             Step="0.01"
+                                             Min="2.5"
+                                             Max="4.2"
+                                             Placeholder="如：3.65"
+                                             Class="form-control border-secondary" />
+                            </div>
+
+                            <!-- 充电告警单体电压 -->
+                            <div class="col-md-3">
+                                <label class="form-label small">充电告警单体电压</label>
+                                <InputNumber @bind-Value="@ChargeWarnVoltage"
+                                             Step="0.01"
+                                             Min="2.5"
+                                             Max="4.2"
+                                             Placeholder="如：3.58"
+                                             Class="form-control border-secondary" />
+                            </div>
+
+                            <!-- 放电保护单体电压 -->
+                            <div class="col-md-3">
+                                <label class="form-label small">放电保护单体电压</label>
+                                <InputNumber @bind-Value="@DischargeProtectVoltage"
+                                             Step="0.01"
+                                             Min="2.0"
+                                             Max="3.0"
+                                             Placeholder="如：2.55"
+                                             Class="form-control border-secondary" />
+                            </div>
+
+                            <!-- 放电告警单体电压 -->
+                            <div class="col-md-3">
+                                <label class="form-label small">放电告警单体电压</label>
+                                <InputNumber @bind-Value="@DischargeWarnVoltage"
+                                             Step="0.01"
+                                             Min="2.0"
+                                             Max="3.0"
+                                             Placeholder="如：2.68"
+                                             Class="form-control border-secondary" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 参数设置按钮 -->
+            <div class="row">
+                <div class="col-auto">
+                    <Button Color="Color.Success" @onclick="OnSave">参数设置</Button>
+                </div>
+            </div>
+        </div>
+
+
+    </TabItem>
+
+
+    <TabItem Text="SOC 保护" Icon="fa-solid fa-gauge-high">
+        <div class="col-12 col-sm-6">
+            <Cascader TValue="string" OnSelectedItemChanged="@OnItemChanged" Items="@_items" />
+        </div>
+        <div class="container-fluid p-0 mt-4">
+            <!-- 标题与开关 -->
+            <div class="row mb-3 align-items-center">
+                <div class="col-auto">
+                    <span class="text-success fw-bold">SOC保护</span>
+                </div>
+                <div class="col">
+                    <Switch @bind-Checked="@IsEnabled" OnText="使能" OffText="禁止" />
+                </div>
+            </div>
+
+            <!-- 参数输入区 12 个等宽的“列”（columns）。
+                mt-3 → 上边距（margin-top）
+                mb- 3  下边距
+                ms-3 → 左边距（margin-start，即 left，在 LTR 语言中）
+                me-3 → 右边距（margin-end，即 right）
+                mx-3 → 左右 margin（x 轴）
+                my-3 → 上下 margin（y 轴）
+                你通过给子元素添加 col-* 类来决定它占多少列：
+
+                类名	占据列数	宽度比例	效果
+                col-1	1 列	1/12	很窄
+                col-6	6 列	1/2	占一半
+                col-12	12 列	100%	占满整行（最常用）>
+            <div class="row mb-3">
+                <div class="col-12">
+                    <!-- 白底容器：移除 bg-dark，保留 border/rounded/shadow -->
+                    <div class="border border-secondary rounded shadow-sm p-3">
+                        <div class="row g-3">
+                            <!-- 充电保护单体电压 -->
+                            <div class="col-md-3">
+                                <label class="form-label small">充电保护SOC</label>
+                                <InputNumber @bind-Value="@ChargeProtectVoltages"
+                                             Step="1"
+                                             Min="0"
+                                             Max="100"
+                                             Placeholder="如：100"
+                                             Class="form-control border-secondary" />
+                            </div>
+
+                            <!-- 充电告警单体电压 -->
+                            <div class="col-md-3">
+                                <label class="form-label small">充电告警SOC</label>
+                                <InputNumber @bind-Value="@ChargeWarnVoltages"
+                                             Step="1"
+                                             Min="0"
+                                             Max="100"
+                                             Placeholder="如：100"
+                                             Class="form-control border-secondary" />
+                            </div>
+
+                            <!-- 放电保护单体电压 -->
+                            <div class="col-md-3">
+                                <label class="form-label small">放电保护SOC</label>
+                                <InputNumber @bind-Value="@DischargeProtectVoltages"
+                                             Step="1"
+                                             Min="0"
+                                             Max="100"
+                                             Placeholder="如：0"
+                                             Class="form-control border-secondary" />
+                            </div>
+
+                            <!-- 放电告警单体电压 -->
+                            <div class="col-md-3">
+                                <label class="form-label small">放电告警SOC</label>
+                                <InputNumber @bind-Value="@DischargeWarnVoltages"
+                                             Step="1"
+                                             Min="0"
+                                             Max="100"
+                                             Placeholder="如：15"
+                                             Class="form-control border-secondary" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 参数设置按钮 -->
+            <div class="row">
+                <div class="col-auto">
+                    <Button Color="Color.Success" @onclick="OnSave">参数设置</Button>
+                </div>
+            </div>
+        </div>
+    </TabItem>
+
+
+    <TabItem Text="SOC/单体电压" Icon="fa-solid fa-gauge-high">
+        <div class="alert alert-light border small" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            <h6 class="mb-2"><strong>🔋 单体电压保护 vs SOC 保护 —— 本质区别</strong></h6>
+            <table class="table table-sm mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">项目</th>
+                        <th scope="col">单体电压保护</th>
+                        <th scope="col">SOC 保护</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>监测对象</td>
+                        <td>单节电芯的实际电压（V）</td>
+                        <td>整组电池的剩余电量百分比（%）</td>
+                    </tr>
+                    <tr>
+                        <td>物理意义</td>
+                        <td>反映电化学状态（是否过充/过放）</td>
+                        <td>反映可用能量多少（类似“油表”）</td>
+                    </tr>
+                    <tr>
+                        <td>直接性</td>
+                        <td>⚡ 直接、实时、硬件级（毫秒响应）</td>
+                        <td>📊 间接、估算、软件级（依赖算法）</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="mb-2">
+                <strong>✅ 电压是“因”，SOC 是“果”</strong><br>
+                电压变化 → 导致 SOC 变化；但 SOC 不能直接决定电压（受温度、老化等影响）。
+            </p>
+
+            <h6 class="mt-3 mb-2"><strong>🛡️ 保护目的与场景</strong></h6>
+            <p class="mb-1"><strong>✅ 单体电压保护：防止电芯损坏</strong></p>
+            <ul class="mb-2 small">
+                <li>充电时：某节电芯电压 ≥ 3.65V（铁锂）→ 立即切断充电，避免析锂、鼓包、起火</li>
+                <li>放电时：某节电芯电压 ≤ 2.5V → 立即切断放电，避免铜枝晶、容量跳水</li>
+                <li><em>特点：</em>以最差单体为准（木桶效应）｜不可协商，必须硬切断｜BMS 的第一道防线</li>
+            </ul>
+
+            <p class="mb-1"><strong>✅ SOC 保护：防止系统过用或过充</strong></p>
+            <ul class="mb-2 small">
+                <li>放电保护：SOC ≤ 10% → 停止放电（保留缓冲，延长寿命）</li>
+                <li>充电保护：SOC ≥ 95% → 降低充电功率或停止（避免长期满电）</li>
+                <li><em>特点：</em>基于整组估算值｜可配置（如“深度放电模式”允许放到 5%）｜更偏向策略控制而非紧急保护</li>
+            </ul>
+
+            <h6 class="mt-3 mb-2"><strong>📈 为什么需要两者？—— 举例说明</strong></h6>
+            <p class="mb-1">
+                <strong>🌰 场景：电池组老化 + 不一致性</strong><br>
+                一组 16 串磷酸铁锂电池，标称 51.2V（3.2V × 16）。使用 2 年后，第 5 节老化严重，内阻变大。<br>
+                当整组 SOC 显示为 20% 时：
+            </p>
+            <ul class="mb-1 small">
+                <li>大部分电芯电压：3.0V</li>
+                <li>第 5 节电压：2.45V（已低于 2.5V 保护阈值！）</li>
+            </ul>
+            <p class="mb-0">
+                <strong>👉 此时：</strong><br>
+                • <strong>SOC 保护</strong>：认为还有 20% 电量，可以继续放电 ❌（危险！）<br>
+                • <strong>电压保护</strong>：检测到第 5 节 &lt; 2.5V，立即切断放电 ✅（保安全）
+            </p>
+            <p class="mt-2 mb-0"><strong>💡 结论：SOC 会“欺骗你”，但电压不会！</strong></p>
+        </div>
+    </TabItem>
+
+    <TabItem Text="三相功率曲线意义" Icon="fa-solid fa-gauge-high">
+        <div class="alert alert-info small">
+            <strong>关于三相功率曲线的说明：</strong><br>
+            本曲线由电表实时采集的 A/B/C 三相有功功率数据生成，反映系统当前的用电/发电状态。<br>
+            • <strong>与电表的关系</strong>：电表每秒测量三相电压、电流，计算出各相功率（P = U × I × cosφ），并将数据上传至监控系统，形成曲线。<br>
+            • <strong>为什么需要关注</strong>：<br>
+            &nbsp;&nbsp;– 判断负载是否<strong>三相平衡</strong>（避免某相过载）；<br>
+            &nbsp;&nbsp;– 监测储能充放电、充电桩等设备的<strong>实际功率变化</strong>；<br>
+            &nbsp;&nbsp;– 发现异常（如某相功率突降，可能线路故障）；<br>
+            &nbsp;&nbsp;– 验证“单体电压保护”等参数生效时，系统功率是否按预期切断。<br>
+            即使您只设置了电压保护阈值，系统仍需通过功率曲线直观展示保护动作前后的能量流动状态，便于运维分析。
+        </div>
+    </TabItem>
+</Tab>
+@code {
+    private List<CascaderItem> _items = [];
+    private Task OnItemChanged(CascaderItem[] items)
+    {
+        // NormalLogger.Log($"SelectedItem Text: {items[^1].Text} Value: {items[^1].Value} Selected");
+        return Task.CompletedTask;
+    }
+
+    protected override void OnInitialized()
+    {
+
+        _items =
+        [
+            new CascaderItem("一号储能系统", "一号储能系统"),
+            new CascaderItem("设备系统", "采集器设备系统"),
+            
+        ];
+
+        // 储能系统 -> 子项 。pcc就是并网点。
+        _items[0].AddItem(new CascaderItem("01", "1号PCC电表"));
+        _items[0].AddItem(new CascaderItem("11", "1号充电桩电表"));
+        _items[0].AddItem(new CascaderItem("21", "1号储能柜-储能柜电表"));
+        _items[0].AddItem(new CascaderItem("31", "2号PCC电表"));
+        _items[0].AddItem(new CascaderItem("41", "2号充电桩电表"));
+        // // 电池簇1 -> 孙项
+        // _items[0].Items.ElementAt(0).AddItem(new CascaderItem("单体1-1", "单体1-1"));
+
+        // 光伏系统 -> 子项
+        _items[1].AddItem(new CascaderItem("01", "1号PCC电表"));
+        _items[1].AddItem(new CascaderItem("11", "1号充电桩电表"));
+        _items[1].AddItem(new CascaderItem("21", "1号储能柜-储能柜电表"));
+        _items[1].AddItem(new CascaderItem("31", "2号PCC电表"));
+        _items[1].AddItem(new CascaderItem("41", "2号充电桩电表"));
+
+        // 配电系统 -> 子项
+        // _items[2].AddItem(new CascaderItem("PCC柜", "PCC柜"));
+        // _items[2].AddItem(new CascaderItem("计量表", "计量表"));
+
+    }
+
+    private bool IsEnabled { get; set; } = true;
+
+    private double ChargeProtectVoltage { get; set; } = 3.65;
+    private double ChargeWarnVoltage { get; set; } = 3.58;
+    private double DischargeProtectVoltage { get; set; } = 2.55;
+    private double DischargeWarnVoltage { get; set; } = 2.68;
+
+
+
+    private double ChargeProtectVoltages { get; set; } = 100;
+    private double ChargeWarnVoltages { get; set; } = 100;
+    private double DischargeProtectVoltages { get; set; } = 0;
+    private double DischargeWarnVoltages { get; set; } = 15;
+    private async Task OnSave()
+    {
+        // 模拟保存逻辑
+        await Task.Delay(100);
+
+    }
+}

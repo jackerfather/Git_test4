@@ -1,0 +1,122 @@
+﻿@page "/tianditu"
+@using BootstrapBlazorApp.Server.Components.Test
+@layout MapLayout
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+@inject NavigationManager NavManager
+
+<!-- 地图容器（占满全屏） -->
+<div id="mapContainer" style="width: 100vw; height: 100vh; border: 1px solid #eee;"></div>
+<!-- 组件内 CSS（scoped 表示仅作用于当前组件） -->
+@* <style scoped>
+    #mapContainer {
+        filter: invert(1) hue-rotate(180deg);
+        background-color: #121212 !important;
+    }
+
+    #mapContainer img,
+    #mapContainer canvas {
+        filter: invert(1) hue-rotate(180deg);
+    }
+
+
+    ::deep .t_info_window {
+        filter: invert(1) hue-rotate(180deg);
+        background: white !important;
+        color: black !important;
+    }
+</style> *@
+@code {
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<TianDiTuMap>? _dotNetRef;
+
+    // 站点数据模型（含省份字段）
+    public class StationInfo
+    {
+        public string id { get; set; } = "";
+        public string name { get; set; } = "";
+        public string type { get; set; } = "";
+        public string status { get; set; } = "";
+        public string address { get; set; } = "";
+        public double lng { get; set; }
+        public double lat { get; set; }
+        public string province { get; set; } = "";
+    }
+
+    // 省份中心坐标（用于聚合点定位）
+    private Dictionary<string, object> _provinceCenters = new()
+    {
+        { "陕西", new { lng = 108.92, lat = 34.29 } },
+        { "江苏", new { lng = 119.78, lat = 32.04 } },
+        { "浙江", new { lng = 120.21, lat = 29.10 } }
+    };
+
+    // 模拟站点数据（可替换为真实接口数据）
+    private List<StationInfo> _allStations = new()
+    {
+        // 陕西站点
+        new StationInfo { id = "61012400003", name = "西安周至县广济供电所", type = "专用站", status = "正常", address = "西安市周至县", lng = 108.9, lat = 34.30, province = "陕西" },
+        new StationInfo { id = "61012400004", name = "测试站点B", type = "公用站", status = "预警", address = "西安市雁塔区", lng = 108.95, lat = 34.28, province = "陕西" },
+        new StationInfo { id = "61012400005", name = "宝鸡站点", type = "公用站", status = "正常", address = "宝鸡市", lng = 107.25, lat = 34.37, province = "陕西" },
+        // 江苏站点
+        new StationInfo { id = "32010000001", name = "南京站点", type = "专用站", status = "正常", address = "南京市", lng = 118.78, lat = 32.04, province = "江苏" },
+        new StationInfo { id = "32010000002", name = "苏州站点", type = "公用站", status = "正常", address = "苏州市", lng = 120.62, lat = 31.32, province = "江苏" },
+        // 浙江站点（确保经纬度在浙江范围内）
+        new StationInfo { id = "33010000001", name = "杭州西湖区站点", type = "公用站", status = "正常", address = "杭州市西湖区", lng = 120.15, lat = 30.25, province = "浙江" },
+        new StationInfo { id = "33010000002", name = "宁波鄞州区站点", type = "专用站", status = "正常", address = "宁波市鄞州区", lng = 121.55, lat = 29.85, province = "浙江" },
+        new StationInfo { id = "33010000003", name = "温州鹿城区站点", type = "公用站", status = "正常", address = "温州市鹿城区", lng = 120.65, lat = 28.01, province = "浙江" }
+    };
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // 创建DotNet引用（用于JS调用Blazor方法）
+            _dotNetRef = DotNetObjectReference.Create(this);
+            // 导入JS脚本
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/mapInterop.js");
+
+            // 计算每个省份的站点数（用于聚合点数字显示）
+            var provinceStationCount = _allStations
+                .GroupBy(s => s.province)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            // 初始化地图（传入所有必要参数）
+            await _module.InvokeVoidAsync("initMap",
+                "mapContainer",                // 地图容器ID
+                new { lng = 108.92, lat = 34.29 }, // 初始中心点（陕西）
+                5,                              // 初始缩放级别（全国视图）
+                provinceStationCount,           // 省份站点数
+                _provinceCenters,               // 省份中心坐标
+                _dotNetRef                      // DotNet引用
+            );
+        }
+    }
+
+    // JS调用：获取指定省份的站点数据
+    [JSInvokable]
+    public List<StationInfo> GetStationsForProvince(string provinceName)
+    {
+        return _allStations.Where(s => s.province == provinceName).ToList();
+    }
+
+    // JS调用：站点详情按钮点击（跳转页面）
+    [JSInvokable]
+    public void OnPopupButtonClick(string stationId)
+    {
+        ConstValue.StationId = stationId;
+        NavManager.NavigateTo($"/station/{stationId}");
+    }
+
+    // 销毁资源（防止内存泄漏）
+    public async ValueTask DisposeAsync()
+    {
+        if (_module != null)
+        {
+            await _module.InvokeVoidAsync("destroyMap");
+            await _module.DisposeAsync();
+        }
+        _dotNetRef?.Dispose();
+    }
+}

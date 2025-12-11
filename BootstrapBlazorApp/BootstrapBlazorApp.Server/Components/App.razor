@@ -1,0 +1,56 @@
+﻿@inject IHostEnvironment Env
+@inject IStringLocalizer<App> Localizer
+
+<!DOCTYPE html>
+<html lang="en" data-bs-theme='light'>
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="keywords" content="bootstrap,blazor,wasm,webassembly,UI,netcore,web,assembly">
+    <meta name="description" content="基于 Bootstrap 风格的 Blazor UI 组件库，用于研发企业级中后台产品。">
+    <meta name="author" content="argo (argo@live.ca)">
+    <base href="/" />
+
+    <link rel="stylesheet" href="@Assets["_content/BootstrapBlazor.FontAwesome/css/font-awesome.min.css"]" />
+    <link rel="stylesheet" href="@Assets["_content/BootstrapBlazor/css/bootstrap.blazor.bundle.min.css"]" />
+    <link rel="stylesheet" href="@Assets["_content/BootstrapBlazor/css/motronic.min.css"]" />
+    <link rel="stylesheet" href="@Assets["BootstrapBlazorApp.Server.styles.css"]" />
+    <link rel="stylesheet" href="@Assets["css/app.css"]" />
+    <ImportMap />
+
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+
+
+    <title>Bootstrap Blazor Server App</title>
+    <HeadOutlet @rendermode="new InteractiveServerRenderMode(false)" />
+    <!-- 1. 引入天地图 JS API -->
+    <!-- 注意: 请将 YOUR_TIANDITU_KEY 替换为你自己的密钥 -->
+    <script src="https://api.tianditu.gov.cn/api?v=4.0&tk=bca1dbd12473e5803aaed102daa64f9d" type="text/javascript"></script>
+</head>
+
+<body>
+    <Routes @rendermode="new InteractiveServerRenderMode(false)" />
+
+    <ReconnectorOutlet ReconnectInterval="5000" @rendermode="new InteractiveServerRenderMode(false)" />
+
+    <script src="@Assets["_content/BootstrapBlazor/js/bootstrap.blazor.bundle.min.js"]"></script>
+    <script src="_framework/blazor.web.js"></script>
+    <!-- 2. 引入我们自己的地图交互脚本 -->
+    <script type="module" src="js/mapInterop.js"></script>
+</body>
+
+</html>
+
+@* 能源治理5
+5bf68a49c1391cd28302cace27323d7a
+能源治理4
+0357249ea056b1773429bbf48d572da9
+能源治理3
+a59672e9eb137f4f8e02eaee5cd8668f
+能源治理2
+26e0693cae95210f636270350c46988f
+能源治理1
+bca1dbd12473e5803aaed102daa64f9d *@

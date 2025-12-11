@@ -1,0 +1,209 @@
+﻿@page "/Ai"
+@using BootstrapBlazor.Components
+@inject IJSRuntime JS
+
+<PageTitle>AI对话助手</PageTitle>
+
+<BootstrapBlazorRoot>
+    <Layout ShowFooter="false"
+            IsPage="true"
+            AdditionalAssemblies="new[] { typeof(AI).Assembly }">
+        <Header>
+            <div class="d-flex align-items-center">
+                <span class="ms-2">🤖 AI对话助手</span>
+            </div>
+            <Button Size="Size.Small" OnClick="ClearChat" Color="Color.Secondary" Class="me-3">
+                清空
+            </Button>
+        </Header>
+
+        <Main>
+            <!-- 使用 BootstrapBlazor 的 .layout-main 类，确保占满 -->
+            <div class="d-flex flex-column h-100" style="height: 100vh">
+                <!-- 聊天区域：自动填充 -->
+                <div class="flex-grow-1 overflow-auto p-3" @ref="ChatContainer" style="scrollbar-width: thin;">
+                    <div class="container max-w-3xl mx-auto">
+                        @if (!ChatMessages.Any())
+                        {
+                            <div class="text-center py-5 text-muted" style="color: var(--bs-tertiary-color);">
+                                <i class="bi bi-chat-dots fs-2 mb-2"></i>
+                                <p class="mb-0">发送消息开始对话吧～</p>
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var msg in ChatMessages)
+                            {
+                                <div class="d-flex mb-3 @(msg.IsUser ? "justify-content-end" : "justify-content-start")">
+                                    @if (!msg.IsUser)
+                                    {
+                                        <div class="me-2 mt-1" style="color: var(--bs-secondary-color);">
+                                            <i class="bi bi-robot fs-5"></i>
+                                        </div>
+                                    }
+
+                                    <div class="p-3 rounded-3"
+                                         style="max-width: 80%;
+                                                        background-color: @(msg.IsUser ? "var(--bs-primary)" : "var(--bs-tertiary-bg)");
+                                                        color: @(msg.IsUser ? "white" : "var(--bs-body-color)");">
+                                        <div>@msg.Content</div>
+                                        <small class="mt-1 d-block opacity-75" style="font-size: 0.75rem;">
+                                            @msg.Time
+                                        </small>
+                                    </div>
+
+                                    @if (msg.IsUser)
+                                    {
+                                        <div class="ms-2 mt-1" style="color: var(--bs-primary);">
+                                            <i class="bi bi-person-circle fs-5"></i>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            @if (IsLoading)
+                            {
+                                <div class="d-flex justify-content-start mb-3">
+                                    <div class="me-2 mt-1" style="color: var(--bs-secondary-color);">
+                                        <i class="bi bi-robot fs-5"></i>
+                                    </div>
+                                    <div class="p-3 rounded-3" style="background-color: var(--bs-tertiary-bg); color: var(--bs-body-color);">
+                                        <Spinner Size="Size.Small" Class="me-1" /> AI 正在思考...
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <!-- 输入区域：固定在底部 -->
+                <div class="border-top p-3 bg-body">
+                    <div class="container max-w-3xl mx-auto">
+                        <div class="d-flex gap-2">
+                            <Textarea @bind-Value="InputText"
+                                      class="form-control"
+                                      placeholder="输入消息（按 Enter 发送，Shift+Enter 换行）"
+                                      rows="2"
+                                      @onkeydown="HandleKeyDown"
+                                      style="resize: none; min-height: 60px;"></Textarea>
+                            <Button Color="Color.Primary"
+                                    OnClick="SendMessage"
+                                    Disabled="string.IsNullOrWhiteSpace(InputText) || IsLoading"
+                                    Style="min-width: 70px;">
+                                @if (IsLoading)
+                                {
+                                    <Spinner Size="Size.Small" />
+                                }
+                                else
+                                {
+                                    <span>发送</span>
+                                }
+                            </Button>
+                        </div>
+                        <p class="text-xs text-muted mt-2 mb-0" style="color: var(--bs-tertiary-color);">
+                            💬 对话仅保存在本地，刷新后清空
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </Main>
+
+        <Footer>
+            <small class="text-center w-100 text-muted">© 2025 AI助手 · 本地运行</small>
+        </Footer>
+    </Layout>
+</BootstrapBlazorRoot>
+
+@code {
+    public class ChatMsg
+    {
+        public bool IsUser { get; set; }
+        public string Content { get; set; } = "";
+        public string Time { get; set; } = DateTime.Now.ToString("HH:mm");
+    }
+
+    private List<ChatMsg> ChatMessages { get; set; } = new();
+    private string InputText { get; set; } = "";
+    private bool IsLoading { get; set; } = false;
+    private ElementReference ChatContainer { get; set; }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            await SendMessage();
+        }
+    }
+
+    private async Task SendMessage()
+    {
+        var text = InputText.Trim();
+        if (string.IsNullOrEmpty(text)) return;
+
+        ChatMessages.Add(new ChatMsg { IsUser = true, Content = text });
+        InputText = "";
+        await ScrollToBottom();
+
+        IsLoading = true;
+        StateHasChanged();
+
+        await Task.Delay(600);
+        var reply = GetLocalAiReply(text);
+        ChatMessages.Add(new ChatMsg { IsUser = false, Content = reply });
+
+        IsLoading = false;
+        await ScrollToBottom();
+    }
+
+    private void ClearChat()
+    {
+        ChatMessages.Clear();
+        InputText = "";
+    }
+
+    private async Task ScrollToBottom()
+    {
+        await Task.Delay(10);
+        await JS.InvokeVoidAsync("eval", @"
+            const container = document.querySelector('.flex-grow-1.overflow-auto');
+            if (container) {
+                container.scrollTop = container.scrollHeight;
+            }
+        ");
+    }
+
+    private string GetLocalAiReply(string input)
+    {
+        input = input.ToLower();
+        return input.Contains("你好") || input.Contains("hi") ? "你好呀！有什么我可以帮你的吗？"
+             : input.Contains("时间") ? $"当前时间是：{DateTime.Now:HH:mm:ss}"
+             : input.Contains("名字") ? "我是你的本地AI小助手，你可以叫我小智～"
+             : input.Contains("谢谢") ? "不客气！开心能帮上忙 😊"
+             : input.Contains("再见") ? "拜拜啦～下次见！"
+             : "我收到啦！由于我是本地简易版AI，只能回答简单问题。试试问：你好、现在几点、你叫什么？";
+    }
+}
+
+<style>
+    /* 确保 Main 占满 */
+    .layout-main {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 聊天区域滚动条优化 */
+    .flex-grow-1.overflow-auto {
+        scrollbar-width: thin;
+        scrollbar-color: var(--bs-secondary) transparent;
+    }
+
+    .flex-grow-1.overflow-auto::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .flex-grow-1.overflow-auto::-webkit-scrollbar-thumb {
+        background: var(--bs-secondary);
+        border-radius: 3px;
+    }
+</style>

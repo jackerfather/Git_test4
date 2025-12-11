@@ -1,0 +1,184 @@
+﻿@page "/Account/Login"
+@layout LoginLayout
+@using BootstrapBlazor.Components
+@using System.ComponentModel.DataAnnotations
+@using Furion.Shapeless
+@using Microsoft.AspNetCore.Components.Forms
+@using System.Diagnostics.CodeAnalysis
+@inject NavigationManager NavigationManager
+@inject AjaxService AjaxService
+
+<!-- 最外层容器：页面垂直水平居中 -->
+<div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
+
+    <!-- 背景图片 -->
+    <div class="position-absolute top-0 start-0 w-100 h-100 bg-image bg-cover bg-center opacity-25 z-0"
+         style="background-image: url('https://images.unsplash.com/photo-1596815012931-1a0128ef027a?q=80')"></div>
+
+    <!-- 父容器：控制标题和卡片的整体宽度 -->
+    <div class="z-10" style="max-width: 400px; width: 100%;">
+
+        <!-- 标题 -->
+        <div class="text-center mb-4">
+            <h1 class="custom-title">智慧能源管理云平台</h1>
+        </div>
+        <!---->
+        <!-- 登录卡片 -->
+        <div class="position-relative w-100 bg-white/90 shadow-lg rounded-3 p-6">
+            <EditForm Model="@LoginVo" OnValidSubmit="@HandleLogin" class="p-4">
+                <DataAnnotationsValidator />
+
+                <!-- 用户名输入组：使用 align-items-start 并手动调整标签 padding -->
+                <div class="row g-2 mb-3 align-items-start">
+                    <div class="col-auto pt-2">
+                        <!-- 关键修改：添加 pt-2 类 -->
+                        <label class="col-form-label fw-medium">*用户：</label>
+                    </div>
+                    <div class="col mb-2">
+                        <BootstrapInput TValue="string" @bind-Value="LoginVo.UserName"
+                                        PlaceHolder="请输入用户名" Class="form-control" />
+                        <ValidationMessage For="@(() => LoginVo.UserName)" class="text-danger d-block mt-1" />
+                    </div>
+                </div>
+
+                <!-- 密码输入组：同样使用 align-items-start 并手动调整标签 padding -->
+                <div class="row g-2 mb-2 align-items-start">
+                    <div class="col-auto pt-2">
+                        <!-- 关键修改：添加 pt-2 类 -->
+                        <label class="col-form-label fw-medium">*密码：</label>
+                    </div>
+                    <div class="col mb-2">
+                        <BootstrapPassword @bind-Value="LoginVo.Password"
+                                           PlaceHolder="请输入密码"
+                                           IsSelectAllTextOnFocus="true"
+                                           Class="form-control" />
+                        <ValidationMessage For="@(() => LoginVo.Password)" class="text-danger d-block mt-1" />
+                    </div>
+                </div>
+
+                <!-- 忘记密码：移除上下间距 -->
+                <div class="mt-1">
+                    <a href="#" class="text-danger">忘记密码</a>
+                </div>
+
+                <!-- 登录按钮：增加顶部间距 -->
+                <button type="submit" class="w-100 btn btn-success py-2 mt-4">登录</button>
+            </EditForm>
+        </div>
+
+    </div> <!-- 关闭父容器 -->
+
+</div>
+
+<style scoped>
+    .custom-title {
+        background: linear-gradient(90deg, #12c2e9, #c471ed);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 700;
+        font-size: 2rem;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .bg-white\/90 {
+        background-color: rgba(255, 255, 255, 0.2) !important;
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* 输入框聚焦样式优化 */
+    .form-control:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+</style>
+
+@code {
+
+    // [SupplyParameterFromQuery]
+    // [Parameter]
+    // public string? ReturnUrl { get; set; }
+
+    // [Inject]
+    // [NotNull]
+    // private AjaxService? AjaxService { get; set; }
+
+    [Inject]
+    [NotNull]
+    public MessageService? MessageService { get; set; }
+
+    public class LoginModel
+    {
+        [Required(ErrorMessage = "请输入用户名")]
+        public string UserName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "请输入密码")]
+        public string Password { get; set; } = string.Empty;
+    }
+
+    private LoginModel LoginVo = new();
+
+
+
+    private async Task HandleLogin()
+    {
+        if (string.IsNullOrEmpty(LoginVo.UserName))
+        {
+            await MessageService.Show(new MessageOption()
+            {
+                Color = Color.Danger,
+                Content = "用户名不能为空"
+            });
+            return;
+        }
+
+        if (string.IsNullOrEmpty(LoginVo.Password))
+        {
+            await MessageService.Show(new MessageOption()
+            {
+                Color = Color.Danger,
+                Content = "密码不能为空"
+            });
+            return;
+        }
+        var ajaxOption = new AjaxOption
+        {
+            Url = "/api/account/login",
+            Data = LoginVo
+        };
+
+        var str = await AjaxService.InvokeAsync(ajaxOption);//这是从客户端向服务器发起一次 HTTP GET 请求，询问“有没有新消息”这种模式叫 短轮询（Short Polling），是最常见的“伪实时”通知方式。
+        if (str == null)
+        {
+            await MessageService.Show(new MessageOption()
+            {
+                Color = Color.Danger,
+                Content = "登录失败"
+            });
+        }
+        else
+        {
+            dynamic ret = Clay.Parse(str);
+            if (ret.code == 200)
+            {
+                await MessageService.Show(new MessageOption()
+                {
+                    Color = Color.Success,
+                    Content = "登录成功"
+                });
+                var ReturnUrl = "/tianditu";
+                await AjaxService.Goto(ReturnUrl);
+             //   NavigationManager.NavigateTo(ReturnUrl, forceLoad: true); // 👈 关键：forceLoad = true
+              
+            }
+            else
+            {
+                await MessageService.Show(new MessageOption()
+                {
+                    Color = Color.Danger,
+                    Content = ret.message
+                });
+            }
+        }
+    }
+}

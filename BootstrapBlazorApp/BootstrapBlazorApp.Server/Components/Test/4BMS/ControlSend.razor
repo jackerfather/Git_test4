@@ -1,0 +1,71 @@
+﻿@page "/ControlSend"
+
+<div class="border split-demo split-demo-horizontal" style="height: 100vh;  ">
+    <Split ShowBarHandle="false" Basis="20%" FirstPaneMinimumSize="250px">
+        <FirstPaneTemplate>
+            <Cascader TValue="string" OnSelectedItemChanged="@OnItemChanged" Items="@_items" />
+        </FirstPaneTemplate>
+        <SecondPaneTemplate>
+  
+                <div style="display: flex; flex-direction: column; height: 100%; padding: 0.5rem;">
+                    <!-- 如果你不需要标题，这行可以删掉 -->
+                    <div style="margin-bottom: 0.5rem;">
+                        <span>数据列表</span>
+                    </div>
+
+                    <!-- 关键：填满剩余空间，并启用滚动 -->
+                    <div style="flex: 1; min-height: 0; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px;">
+                        <DockViewComponent Key="tab3" Title="标签三" Height="33">
+                            <Table TItem="DockViewFoo" IsBordered="true" IsStriped="true"
+                                    Items="@TreeItems"
+                                    IsFixedHeader="true">
+                                <TableColumns>
+                                    <TableColumn @bind-Field="@context.Name" Width="140" />
+                                    <TableColumn @bind-Field="@context.DateTime" />
+                                    <TableColumn @bind-Field="@context.Address" Width="260" TextEllipsis="true" ShowTips="true" />
+                                    <TableColumn @bind-Field="@context.Count" Width="80" />
+                                </TableColumns>
+                            </Table>
+                        </DockViewComponent>
+                    </div>
+
+
+                </div>
+            
+        
+
+        </SecondPaneTemplate>
+    </Split>
+</div>
+@code {
+    private Task OnItemChanged(CascaderItem[] items)
+    {
+        // NormalLogger.Log($"SelectedItem Text: {items[^1].Text} Value: {items[^1].Value} Selected");
+        return Task.CompletedTask;
+    }
+    private List<CascaderItem> _items = [];
+    [NotNull]
+    protected List<DockViewFoo>? TreeItems { get; set; }
+
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        // 模拟数据从数据库中获得
+        _items =
+        [
+            new CascaderItem("一号储能系统", "一号储能柜"),
+            new CascaderItem("设备系统", "采集器设备器"),
+
+        ];
+        _items[0].AddItem(new CascaderItem("01", "一号储能柜-系统"));
+        _items[1].AddItem(new CascaderItem("01", "采集器设备-系统"));
+
+       
+        TreeItems = DockViewFoo.GenerateFoos();
+
+
+    
+
+    }
+}

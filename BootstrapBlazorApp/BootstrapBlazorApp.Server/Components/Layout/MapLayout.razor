@@ -1,0 +1,15 @@
+﻿@inherits LayoutComponentBase
+
+@* 
+    这个布局文件的唯一作用是：
+    1. 渲染页面内容 (@Body)
+    2. 通过 CSS 让页面内容占满全屏
+*@
+
+<div style="overflow: hidden;">
+    @Body
+</div>
+
+@code {
+    // 这里不需要任何 C# 代码
+}
